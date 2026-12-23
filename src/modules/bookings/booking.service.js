@@ -23,6 +23,10 @@ function throwIfDuplicate(error) {
   throw error;
 }
 
+async function assertExists(filter) {
+  if (!(await Booking.exists(filter))) throw new AppError(404, 'Booking not found');
+}
+
 // Purono hold er lock TTL e muchte ekto deri hoy, tai nijei muche nei, nahole fake 409 pabo.
 function deleteStaleHolds(vehicleId, days, session) {
   return BookedDay.deleteMany(
@@ -84,6 +88,94 @@ export async function createBooking(customerId, input) {
     throwIfDuplicate(error);
   }
   return booking;
+}
+
+// Edit: purono din gulo muche notun gulo boshai, sob ek transaction e. Fail hole purono din thake.
+export async function editBooking(customerId, id, { startDate, endDate }) {
+  await expireOldBookings();
+  const current = await Booking.findOne({ _id: id, customerId });
+  if (!current) throw new AppError(404, 'Booking not found');
+
+  const days = listDays(startDate, endDate);
+  const changes = {
+    startDate,
+    endDate,
+    ...priceFor(startDate, endDate, current.vehicleSnapshot.pricePerDay),
+  };
+  let updated;
+
+  try {
+    await mongoose.connection.transaction(async (session) => {
+      updated = await Booking.findOneAndUpdate(
+        { _id: id, customerId, status: 'pending', holdExpiresAt: { $gt: new Date() } },
+        { $set: changes },
+        { session, returnDocument: 'after' }
+      );
+      if (!updated) throw new AppError(409, 'This booking can no longer be edited');
+
+      await BookedDay.deleteMany({ bookingId: id }, { session });
+      await deleteStaleHolds(updated.vehicleId, days, session);
+      // Same expiry rakhi, tai edit kore hold er shomoy barano jay na.
+      await BookedDay.insertMany(
+        dayLocks(updated.vehicleId, days, id, updated.holdExpiresAt),
+        { session }
+      );
+    });
+  } catch (error) {
+    throwIfDuplicate(error);
+  }
+  return updated;
+}
+
+// Cancel (customer) ar reject (owner) ek-i kaj kore: status badlay, din gulo chhere dey.
+async function closeBooking(match, allowedStatuses, newStatus, message) {
+  let updated;
+  await mongoose.connection.transaction(async (session) => {
+    const current = await Booking.findOne(match).session(session);
+    if (!current) throw new AppError(404, 'Booking not found');
+    if (!allowedStatuses.includes(current.status)) throw new AppError(409, message);
+
+    const changes = { status: newStatus };
+    if (current.status === 'paid') changes.paymentStatus = 'refund_due';
+
+    // Status query te thake, tai same shomoy onno kaj hole shudhu ekta update match kore.
+    updated = await Booking.findOneAndUpdate(
+      { ...match, status: current.status },
+      { $set: changes },
+      { session, returnDocument: 'after' }
+    );
+    if (!updated) throw new AppError(409, message);
+
+    await BookedDay.deleteMany({ bookingId: current._id }, { session });
+    // TODO(payment): paid hole Payment record o 'refund_due' kora lagbe, Payment model er por.
+  });
+  return updated;
+}
+
+export async function cancelBooking(customerId, id) {
+  await expireOldBookings();
+  return closeBooking(
+    { _id: id, customerId },
+    ['pending', 'paid'],
+    'cancelled',
+    'Only a pending or paid booking can be cancelled'
+  );
+}
+
+export async function deleteBooking(customerId, id) {
+  await expireOldBookings();
+  await assertExists({ _id: id, customerId });
+  // Taka jora kono booking mucha jabe na, tai query te shorto gulo-i deya.
+  const result = await Booking.deleteOne({
+    _id: id,
+    customerId,
+    status: { $in: ['cancelled', 'expired'] },
+    paymentStatus: 'unpaid',
+  });
+  if (result.deletedCount === 0) {
+    throw new AppError(409, 'Only a cancelled or expired unpaid booking can be deleted');
+  }
+  await BookedDay.deleteMany({ bookingId: id });
 }
 
 // Customer er name/email list e dekhanor jonno (owner request ar detail page).

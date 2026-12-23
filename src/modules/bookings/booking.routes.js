@@ -20,5 +20,8 @@ router.get('/mine', ...customerOnly, validateQuery(listQuerySchema), bookingCont
 // Detail e customer, owner, admin shobai ashte pare, tai role check service e hoy.
 router.get('/:id', verifyToken, bookingController.getOne);
 
+router.patch('/:id', ...customerOnly, validate(editBookingSchema), bookingController.edit);
+router.patch('/:id/cancel', ...customerOnly, bookingController.cancel);
+router.delete('/:id', ...customerOnly, bookingController.remove);
 
 export default router;

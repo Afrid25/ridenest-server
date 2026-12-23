@@ -14,3 +14,18 @@ export async function getOne(req, res) {
   const booking = await bookingService.getBooking(req.user, req.params.id);
   res.json({ success: true, data: booking });
 }
+
+export async function edit(req, res) {
+  const booking = await bookingService.editBooking(req.user._id, req.params.id, req.body);
+  res.json({ success: true, data: booking });
+}
+
+export async function cancel(req, res) {
+  const booking = await bookingService.cancelBooking(req.user._id, req.params.id);
+  res.json({ success: true, data: booking });
+}
+
+export async function remove(req, res) {
+  await bookingService.deleteBooking(req.user._id, req.params.id);
+  res.json({ success: true, data: null });
+}
