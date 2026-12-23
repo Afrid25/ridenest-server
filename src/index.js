@@ -4,6 +4,7 @@ import { connectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import vehicleRoutes from './modules/vehicles/vehicle.routes.js';
 import { AppError } from './utils/AppError.js';
 
 const app = express();
@@ -23,6 +24,7 @@ app.use(async (req, res, next) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/vehicles', vehicleRoutes);
 
 app.use((req, res, next) => {
   next(new AppError(404, 'Route not found'));
