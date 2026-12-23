@@ -162,6 +162,39 @@ export async function cancelBooking(customerId, id) {
   );
 }
 
+// Approve ar complete: expected status query te, tai ekta jinis duibar ghote na.
+async function updateIfStatus(base, expected, changes, message) {
+  await assertExists(base);
+  const updated = await Booking.findOneAndUpdate(
+    { ...base, ...expected },
+    { $set: changes },
+    { returnDocument: 'after' }
+  );
+  if (!updated) throw new AppError(409, message);
+  return updated;
+}
+
+export function decideBooking(ownerId, id, decision) {
+  if (decision === 'rejected') {
+    return closeBooking({ _id: id, ownerId }, ['paid'], 'rejected', 'Only a paid booking can be rejected');
+  }
+  return updateIfStatus(
+    { _id: id, ownerId },
+    { status: 'paid' },
+    { status: 'approved' },
+    'Only a paid booking can be approved'
+  );
+}
+
+export function completeBooking(ownerId, id) {
+  return updateIfStatus(
+    { _id: id, ownerId },
+    { status: 'approved', endDate: { $lte: todayInDhaka() } },
+    { status: 'completed' },
+    'Only an approved booking can be completed, from its end date'
+  );
+}
+
 export async function deleteBooking(customerId, id) {
   await expireOldBookings();
   await assertExists({ _id: id, customerId });
@@ -205,6 +238,13 @@ async function listPage(filter, { page, limit }, withCustomer) {
 export function listMyBookings(customerId, query) {
   const filter = query.status ? { customerId, status: query.status } : { customerId };
   return listPage(filter, query, false);
+}
+
+export function listOwnerRequests(ownerId, query) {
+  // Taka na dile owner er kichu korar nei, tai unpaid gulo bad.
+  const filter = { ownerId, status: { $nin: HIDDEN_FROM_OWNER }, paymentStatus: { $ne: 'unpaid' } };
+  if (query.status) filter.$and = [{ status: query.status }];
+  return listPage(filter, query, true);
 }
 
 export async function getBooking(user, id) {

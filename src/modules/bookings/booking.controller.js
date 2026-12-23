@@ -10,6 +10,11 @@ export async function mine(req, res) {
   res.json({ success: true, data: items, meta });
 }
 
+export async function requests(req, res) {
+  const { items, meta } = await bookingService.listOwnerRequests(req.user._id, req.validatedQuery);
+  res.json({ success: true, data: items, meta });
+}
+
 export async function getOne(req, res) {
   const booking = await bookingService.getBooking(req.user, req.params.id);
   res.json({ success: true, data: booking });
@@ -22,6 +27,16 @@ export async function edit(req, res) {
 
 export async function cancel(req, res) {
   const booking = await bookingService.cancelBooking(req.user._id, req.params.id);
+  res.json({ success: true, data: booking });
+}
+
+export async function decision(req, res) {
+  const booking = await bookingService.decideBooking(req.user._id, req.params.id, req.body.decision);
+  res.json({ success: true, data: booking });
+}
+
+export async function complete(req, res) {
+  const booking = await bookingService.completeBooking(req.user._id, req.params.id);
   res.json({ success: true, data: booking });
 }
 
