@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { BookedDay } from '../../models/BookedDay.js';
 import { Booking } from '../../models/Booking.js';
+import { Payment } from '../../models/Payment.js';
 import { Vehicle } from '../../models/Vehicle.js';
 import { AppError } from '../../utils/AppError.js';
 import { countDays, listDays, todayInDhaka } from '../../utils/dates.js';
@@ -147,7 +148,10 @@ async function closeBooking(match, allowedStatuses, newStatus, message) {
     if (!updated) throw new AppError(409, message);
 
     await BookedDay.deleteMany({ bookingId: current._id }, { session });
-    // TODO(payment): paid hole Payment record o 'refund_due' kora lagbe, Payment model er por.
+    // Booking ar payment record duto-i refund_due hobe, ek transaction e.
+    if (current.status === 'paid') {
+      await Payment.updateOne({ bookingId: current._id, status: 'paid' }, { $set: { status: 'refund_due' } }, { session });
+    }
   });
   return updated;
 }
