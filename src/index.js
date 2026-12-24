@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import bookingRoutes from './modules/bookings/booking.routes.js';
+import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
 import vehicleRoutes from './modules/vehicles/vehicle.routes.js';
 import { AppError } from './utils/AppError.js';
 
@@ -27,6 +28,7 @@ app.use(async (req, res, next) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 app.use((req, res, next) => {
   next(new AppError(404, 'Route not found'));
