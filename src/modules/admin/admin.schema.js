@@ -14,6 +14,11 @@ export const userListQuerySchema = z.object({
   ...pagination,
 });
 
+export const paymentListQuerySchema = z.object({
+  status: z.enum(['initiated', 'paid', 'failed', 'cancelled', 'refund_due', 'refunded']).optional(),
+  ...pagination,
+});
+
 // Admin role ei bonaano jay na, tai ekhane admin nei. Prothom admin seed script ei banay.
 export const roleSchema = z.object({ role: z.enum(['customer', 'owner']) });
 

@@ -247,6 +247,12 @@ export function listOwnerRequests(ownerId, query) {
   return listPage(filter, query, true);
 }
 
+// Admin shob booking dekhe (shudhu porar jonno).
+export function listAllBookings(query) {
+  const filter = query.status ? { status: query.status } : {};
+  return listPage(filter, query, true);
+}
+
 export async function getBooking(user, id) {
   await expireOldBookings();
   // Onner booking hole 404, jate keu id jene niye kichu bujhte na pare.

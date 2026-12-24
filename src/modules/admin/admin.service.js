@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Booking } from '../../models/Booking.js';
+import { Payment } from '../../models/Payment.js';
 import { User } from '../../models/User.js';
 import { Vehicle } from '../../models/Vehicle.js';
 import { AppError } from '../../utils/AppError.js';
@@ -73,3 +74,52 @@ export async function changeStatus(adminId, id, status) {
   return toPublicUser(user);
 }
 
+export async function listPayments({ status, page, limit }) {
+  const filter = status ? { status } : {};
+  const [payments, total] = await Promise.all([
+    Payment.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate('customerId', 'name email')
+      .populate('bookingId', 'startDate endDate total status paymentStatus vehicleSnapshot')
+      .lean(),
+    Payment.countDocuments(filter),
+  ]);
+  return { items: payments.map(showPaymentDetails), meta: pageMeta(page, limit, total) };
+}
+
+// Unpaid booking customer delete korte pare, tai booking null hote pare (payment record thake).
+function showPaymentDetails({ customerId, bookingId, ...rest }) {
+  return {
+    ...rest,
+    customerId: customerId?._id ?? null,
+    customer: customerId ? { name: customerId.name, email: customerId.email } : null,
+    bookingId: bookingId?._id ?? null,
+    booking: bookingId ?? null,
+  };
+}
+
+// refund_due -> refunded. Payment ar booking ek transaction e, status query te thake.
+export async function markRefunded(id) {
+  let payment;
+  await mongoose.connection.transaction(async (session) => {
+    payment = await Payment.findOneAndUpdate(
+      { _id: id, status: 'refund_due' },
+      { $set: { status: 'refunded' } },
+      { session, returnDocument: 'after' }
+    );
+    if (!payment) {
+      const exists = await Payment.exists({ _id: id }).session(session);
+      throw exists
+        ? new AppError(409, 'Only a refund_due payment can be marked refunded')
+        : new AppError(404, 'Payment not found');
+    }
+    await Booking.updateOne(
+      { _id: payment.bookingId, paymentStatus: 'refund_due' },
+      { $set: { paymentStatus: 'refunded' } },
+      { session }
+    );
+  });
+  return payment;
+}

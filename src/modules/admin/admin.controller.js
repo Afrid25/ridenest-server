@@ -1,3 +1,4 @@
+import { listAllBookings } from '../bookings/booking.service.js';
 import * as adminService from './admin.service.js';
 
 export async function users(req, res) {
@@ -15,3 +16,17 @@ export async function changeStatus(req, res) {
   res.json({ success: true, data: user });
 }
 
+export async function bookings(req, res) {
+  const { items, meta } = await listAllBookings(req.validatedQuery);
+  res.json({ success: true, data: items, meta });
+}
+
+export async function payments(req, res) {
+  const { items, meta } = await adminService.listPayments(req.validatedQuery);
+  res.json({ success: true, data: items, meta });
+}
+
+export async function markRefunded(req, res) {
+  const payment = await adminService.markRefunded(req.params.id);
+  res.json({ success: true, data: payment });
+}
