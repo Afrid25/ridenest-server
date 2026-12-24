@@ -74,8 +74,8 @@ Transactions need a replica set, so use MongoDB Atlas for development too.
 | `STRIPE_SECRET_KEY` | Stripe test key |
 | `CLIENT_URL` | Client address, no slash at the end |
 | `PORT` | Local only, default 5000 |
-| `admin@ridenest.com`, `AdminRideNest@frid00.` | First admin, used by `npm run seed` |
-| `owner@ridenest.com`, `Owner12345` | Demo owner, used by `seedVehicles.js` |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | First admin, used by `npm run seed` |
+| `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD` | Demo owner, used by `seedVehicles.js` |
 
 ## Known limitations
 
