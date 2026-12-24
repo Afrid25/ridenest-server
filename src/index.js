@@ -7,6 +7,7 @@ import adminRoutes from './modules/admin/admin.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import bookingRoutes from './modules/bookings/booking.routes.js';
 import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
+import paymentRoutes from './modules/payments/payment.routes.js';
 import vehicleRoutes from './modules/vehicles/vehicle.routes.js';
 import { AppError } from './utils/AppError.js';
 
@@ -29,6 +30,7 @@ app.use(async (req, res, next) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/payments', paymentRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/admin', adminRoutes);
 
