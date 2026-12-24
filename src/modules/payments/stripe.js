@@ -33,3 +33,13 @@ export async function createCheckoutSession({ tranId, amount, title, email, succ
     throw new AppError(502, 'Payment gateway is not available');
   }
 }
+
+// Redirect er upor bishshas nei, tai Stripe er kach theke session ta nije ene dekhi.
+export async function retrieveCheckoutSession(sessionId) {
+  try {
+    return await stripe.checkout.sessions.retrieve(sessionId);
+  } catch (error) {
+    console.error('Stripe session retrieve failed:', error.message);
+    throw new AppError(502, 'Payment gateway is not available');
+  }
+}
