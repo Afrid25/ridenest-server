@@ -2,6 +2,7 @@ import { BookedDay } from '../../models/BookedDay.js';
 import { Booking } from '../../models/Booking.js';
 import { Vehicle } from '../../models/Vehicle.js';
 import { AppError } from '../../utils/AppError.js';
+import { escapeRegex } from '../../utils/escapeRegex.js';
 import { todayInDhaka } from '../../utils/dates.js';
 
 // User sort er field nije dite parbe na, shudhu ei fixed list theke.
@@ -13,11 +14,6 @@ const SORTS = {
 };
 
 const ACTIVE_BOOKING_STATUSES = ['paid', 'approved'];
-
-// Search e "(" ba ".*" thakle regex bhenge jay, tai special character gulo escape kori.
-function escapeRegex(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 function buildListFilter({ search, category, minPrice, maxPrice }) {
   const filter = { status: 'published' };

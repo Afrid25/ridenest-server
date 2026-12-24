@@ -3,6 +3,7 @@ import express from 'express';
 import { connectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import adminRoutes from './modules/admin/admin.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import bookingRoutes from './modules/bookings/booking.routes.js';
 import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
@@ -29,6 +30,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use((req, res, next) => {
   next(new AppError(404, 'Route not found'));
