@@ -36,7 +36,7 @@ users 1---* vehicles 1---* bookings 1---* payments
 | rentalModes | [String] | car: `self_drive` and/or `with_driver`; bike: only `self_drive` |
 | status | String | `published` or `hidden` |
 
-The highest booking is 15000 × 30 days = 450000 BDT, below the SSLCommerz limit of 500000 per transaction.
+The highest booking is 15000 × 30 days = 450000 BDT, a normal card payment for Stripe test mode.
 
 ## bookings
 
@@ -71,10 +71,9 @@ One record per payment attempt, so one booking can have several.
 |---|---|---|
 | bookingId, customerId | ObjectId | |
 | tranId | String | unique, made by us, up to 30 characters |
-| valId | String | from SSLCommerz |
+| stripeSessionId | String | Checkout Session id (`cs_test_...`); unique, sparse |
 | amount, currency | Number, String | copied from the booking; `BDT` |
-| method | String | for example the card type, from the validation response |
 | status | String | `initiated`, `paid`, `failed`, `cancelled`, `refund_due`, `refunded` |
 | paidAt | Date | |
 
-Never store card numbers. SSLCommerz collects those on its own page.
+Never store card numbers. Stripe collects those on its own page.

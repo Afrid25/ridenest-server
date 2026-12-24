@@ -28,7 +28,7 @@ ridenest-server/
 │   │   ├── auth/             auth.routes.js, auth.controller.js, auth.service.js, auth.schema.js
 │   │   ├── vehicles/         same four files
 │   │   ├── bookings/
-│   │   ├── payments/         plus sslcommerz.js (only file that calls the gateway)
+│   │   ├── payments/         plus stripe.js (only file that calls Stripe)
 │   │   ├── dashboard/
 │   │   └── admin/
 │   └── utils/                AppError.js, dates.js
@@ -63,7 +63,7 @@ Next.js 16 renamed `middleware.js` to `proxy.js`. Most older tutorials still use
 ## Rules
 
 - In each file: functions and logic at the top, JSX below.
-- Only `lib/api.js` calls `fetch`. Only `sslcommerz.js` calls the gateway.
+- Only `lib/api.js` calls `fetch`. Only `stripe.js` calls Stripe.
 - Create a file when you need it. Do not create empty folders in advance.
 
 ## Setup commands (Git Bash)

@@ -2,7 +2,7 @@
 
 RideNest is a car and bike rental marketplace. Customers book by the day and pay online, owners list vehicles and approve bookings, and admins manage users and payments.
 
-**Stack:** Next.js (JavaScript) · Express (JavaScript, ES modules) · MongoDB Atlas + Mongoose · JWT · SSLCommerz Sandbox
+**Stack:** Next.js (JavaScript) · Express (JavaScript, ES modules) · MongoDB Atlas + Mongoose · JWT · Stripe Checkout (test mode)
 
 ## How to use this folder
 

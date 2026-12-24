@@ -29,7 +29,7 @@ Every mandatory item from the hiring brief, and where RideNest covers it. Tick a
 | 3.3 | Server-side search, filter, sort, pagination | `GET /api/vehicles` | `vehicles/SEARCH...` | [ ] |
 | 3.4 | Validation on client and server | Zod on both sides | `api/CONVENTIONS.md` | [ ] |
 | 4.1 | Browse, details, book, pay, save | Full flow | `bookings/`, `payments/` | [ ] |
-| 4.2 | Gateway payment verified on the server | SSLCommerz validation API | `payments/02` | [ ] |
+| 4.2 | Gateway payment verified on the server | Stripe session retrieved by the server | `payments/02` | [ ] |
 | 4.3 | Status flow by the right role | Status table | `bookings/01` | [ ] |
 | 4.4 | One business rule enforced on the server | No double booking | `bookings/02` | [ ] |
 | 4.5 | User history with payment status; admin sees all payments | Dashboards | `dashboards/` | [ ] |

@@ -12,7 +12,8 @@
 | bookedDays | `{ bookingId: 1 }` | Release or confirm one booking's days |
 | bookings | `{ customerId: 1, createdAt: -1 }` | Customer history |
 | bookings | `{ ownerId: 1, status: 1 }` | Owner requests |
-| payments | `{ tranId: 1 }` unique | Find a payment from a callback |
+| payments | `{ tranId: 1 }` unique | One payment per transaction id; matches Stripe `client_reference_id` |
+| payments | `{ stripeSessionId: 1 }` unique, `sparse: true` | Find a payment from the Stripe session on confirm; ignores payments with no session yet |
 | payments | `{ bookingId: 1 }` | Payments of a booking |
 
 ## Notes

@@ -15,8 +15,8 @@ Say each answer aloud in under a minute, then open the code that proves it.
 | Data | What is an index? Which one here is a business rule? | `database/INDEXES` |
 | Booking | Two people book the same car at the same second. What happens? | `bookings/02` |
 | Booking | Why a transaction? | `bookings/02` |
-| Payment | I call your success URL with Postman. Did I get a free car? | `payments/02` |
-| Payment | The success callback and the IPN both arrive. Then? | `payments/02` |
+| Payment | I open your success URL with a made-up `session_id`. Did I get a free car? | `payments/02` |
+| Payment | The customer refreshes after paying, so `/confirm` runs twice. Then? | `payments/02` |
 | Next.js | What does `proxy.js` do, and why is it not security? | `authentication/05` |
 | Design | What would you improve with one more week? | below |
 

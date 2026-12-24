@@ -6,12 +6,12 @@ Browser
   v
 Next.js client ---- rewrite /api/* ----> Express server ----> MongoDB Atlas
                                             |   ^
-                       start + validate     |   |  success / fail / IPN
+                       start + confirm      |   |  checkout page
                                             v   |
-                                         SSLCommerz
+                                         Stripe
 ```
 
-The browser never calls Express directly, with one exception: SSLCommerz sends the customer's browser to the Express callback URL after payment.
+The browser never calls Express directly, with one exception: payment. Express creates a Stripe Checkout Session, and Stripe sends the customer's browser back to the Next.js booking page, which then asks Express to confirm. No Stripe callback reaches Express.
 
 ## The rewrite
 

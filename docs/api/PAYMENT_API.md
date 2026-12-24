@@ -5,36 +5,31 @@ Logic: `payments/`
 | Method | Path | Called by | Protection |
 |---|---|---|---|
 | POST | `/api/payments/init` | Customer | `verifyToken`, `requireRole('customer')` |
-| POST | `/api/payments/success` | Browser, sent by SSLCommerz | Validation API |
-| POST | `/api/payments/fail` | Browser, sent by SSLCommerz | Only changes `initiated` |
-| POST | `/api/payments/cancel` | Browser, sent by SSLCommerz | Only changes `initiated` |
-| POST | `/api/payments/ipn` | SSLCommerz server | Validation API |
+| POST | `/api/payments/confirm` | Customer | `verifyToken`, `requireRole('customer')`, then Stripe is asked |
+
+There is no webhook and no callback route. Stripe sends the browser to the Next.js page, and the page calls `/confirm`.
 
 ## POST /init
 
 ```json
 { "bookingId": "..." }
 ```
-**200** `{ "gatewayUrl": "https://sandbox.sslcommerz.com/..." }` · **404** not your booking · **409** not pending or hold expired · **502** gateway problem
+**200** `{ "gatewayUrl": "https://checkout.stripe.com/..." }` · **400** bad id · **404** not your booking · **409** not pending or hold expired · **502** Stripe problem
 
-The client then runs `window.location.href = gatewayUrl`.
+The client then runs `window.location.href = gatewayUrl`. The amount is always `booking.total`; the client cannot send one.
 
-## POST /success
+Stripe sends the customer back to one of:
 
-Form data; we use `tran_id` and `val_id`. Runs `confirmPayment`, then **303** to:
+- `${CLIENT_URL}/dashboard/customer/bookings/<id>?session_id=cs_test_...` after paying
+- `${CLIENT_URL}/dashboard/customer/bookings/<id>?payment=cancelled` if they cancel
 
-`${CLIENT_URL}/dashboard/customer/bookings/<id>?payment=success` (or `failed`, `refund_due`)
+## POST /confirm
 
-The page shows the status from `GET /api/bookings/:id`. The query text is only a hint for the message; never treat it as proof.
+```json
+{ "sessionId": "cs_test_..." }
+```
+**200** `{ "status": "paid" | "refund_due", "bookingId": "..." }` · **400** bad session id · **404** no payment of yours has this session · **409** Stripe says it is not paid, or the details do not match · **502** Stripe problem
 
-If `tran_id` is unknown: 303 to `${CLIENT_URL}/dashboard`.
-
-## POST /fail and /cancel
-
-Payment `initiated` becomes `failed` or `cancelled`. Then 303 to the booking page.
-
-A `failed` or `cancelled` payment can still become `paid` if a **valid** confirmation arrives later, because these two callbacks are not trusted.
-
-## POST /ipn
-
-Runs `confirmPayment` when `status` is `VALID`; ignores other statuses. **200** when processed, including repeats. If our database or the validation call fails, answer 500 and log it.
+- Safe to call twice: a finished payment answers with its status and changes nothing.
+- A late payment, a second payment for the same booking, or a changed amount answers 200 with `status: "refund_due"`.
+- The page still shows the real status from `GET /api/bookings/:id`. The `status` here is only a hint for the message.

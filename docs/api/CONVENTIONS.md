@@ -1,6 +1,6 @@
 # API Conventions
 
-Base path: `/api`. JSON in and out, except SSLCommerz callbacks. Login state is in the `token` cookie.
+Base path: `/api`. JSON in and out. Login state is in the `token` cookie.
 
 ## Response format
 
@@ -27,7 +27,7 @@ Base path: `/api`. JSON in and out, except SSLCommerz callbacks. Login state is 
 | 404 | Does not exist, or is not yours |
 | 409 | Valid request, but conflicts with the current state (dates taken, wrong status) |
 | 500 | Our bug. Log the details, show a general message |
-| 502 | SSLCommerz did not answer correctly |
+| 502 | Stripe did not answer correctly |
 
 ## Error handling
 
@@ -54,7 +54,7 @@ The client has the same rules in `lib/schemas.js`. The repositories are separate
 | `AUTH_API.md` | register, login, google, logout, me |
 | `VEHICLE_API.md` | listing and owner CRUD |
 | `BOOKING_API.md` | booking life cycle |
-| `PAYMENT_API.md` | start, callbacks, IPN |
+| `PAYMENT_API.md` | start and confirm |
 | `ADMIN_API.md` | admin and stats |
 
 Also `GET /api/health` returns `{ "success": true, "data": { "status": "ok" } }`.

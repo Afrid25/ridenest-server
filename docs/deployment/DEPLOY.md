@@ -11,11 +11,10 @@ Client and server are two Vercel projects. Database: MongoDB Atlas. Deploy on **
 | `NODE_ENV` | `development` | Vercel sets `production` itself |
 | `PORT` | `5000` | Local only |
 | `CLIENT_URL` | `http://localhost:3000` | No slash at the end |
-| `SERVER_URL` | `http://localhost:5000` | For payment callbacks |
 | `MONGODB_URI` | Atlas string | Include the database name `/ridenest` |
 | `JWT_SECRET` | long random text | `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `GOOGLE_CLIENT_ID` | | |
-| `SSLCZ_STORE_ID`, `SSLCZ_STORE_PASSWORD` | | Sandbox store |
+| `STRIPE_SECRET_KEY` | `sk_test_...` | Stripe test mode key. Never commit it |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | | Used by the seed script |
 
 **Client** (`.env.local`)
@@ -32,7 +31,7 @@ Anything starting with `NEXT_PUBLIC_` is visible to everyone. Commit `.env.examp
 1. **Atlas:** create the cluster and user. Network access `0.0.0.0/0`, because Vercel's addresses change. Use a strong password.
 2. **Server:** import the repo in Vercel, add variables, deploy, open `/api/health`.
 3. **Client:** import, set `API_URL` to the live server, deploy.
-4. Set the server's `CLIENT_URL` and `SERVER_URL` to the live URLs and **redeploy**. Variables apply only to new deployments.
+4. Set the server's `CLIENT_URL` to the live URL and **redeploy**. Variables apply only to new deployments.
 5. Add the live client URL to Google's authorized origins.
 6. Run the full checklist on the live site.
 
@@ -41,7 +40,7 @@ Anything starting with `NEXT_PUBLIC_` is visible to everyone. Commit `.env.examp
 - `src/index.js` imports `express` and has `export default app`. Call `app.listen()` only outside production.
 - The app can start many times, so `config/db.js` keeps one shared connection promise, and a middleware runs `await connectDB()` before the routes.
 - No background timers. That is why holds expire through a TTL index.
-- Deployment Protection must not cover the production URL, or SSLCommerz cannot reach the callbacks.
+- Stripe sends the customer back to `CLIENT_URL`, so it must be the live client URL, with no slash at the end.
 
 ## If it works locally but not live
 
@@ -50,7 +49,7 @@ Anything starting with `NEXT_PUBLIC_` is visible to everyone. Commit `.env.examp
 | Login works, next request is 401 | Browser is calling the server URL directly instead of `/api` |
 | `/api` gives 404 or HTML | `API_URL` missing when the client was built |
 | Database timeout | Atlas network access |
-| Payment returns to localhost | `SERVER_URL` or `CLIENT_URL` not updated |
+| Payment returns to localhost | `CLIENT_URL` not updated |
 | Google button missing | Authorized origins |
 
 ## README checklist (required by the brief)

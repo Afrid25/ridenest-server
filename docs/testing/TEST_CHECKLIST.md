@@ -35,11 +35,11 @@ Run each section right after building the feature (Postman for API), then everyt
 
 ## Payments
 - [ ] Successful sandbox payment: booking and payment are `paid`
-- [ ] POST to `/success` with a fake `val_id`: nothing changes
-- [ ] Same callback twice: nothing changes the second time
-- [ ] Fail and cancel: booking still `pending`, can pay again
+- [ ] POST to `/confirm` with a made-up or unpaid `sessionId`: nothing changes (404 or 409)
+- [ ] Confirm twice: nothing changes the second time
+- [ ] Cancel on the Stripe page: booking still `pending`, can pay again
 - [ ] Pay after the hold expired: `refund_due`
-- [ ] IPN reaches the live server (check the logs)
+- [ ] Another customer's `sessionId` on `/confirm`: 404
 
 ## Admin and UI
 - [ ] Stats equal a manual count in Atlas

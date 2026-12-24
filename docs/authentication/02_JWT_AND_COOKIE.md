@@ -53,7 +53,7 @@ res.cookie('token', token, {
 
 HttpOnly does not make XSS harmless. A malicious script could still send requests while the page is open; it just cannot steal the token.
 
-**Why not `Strict`?** After payment the customer arrives from SSLCommerz, another site. `Strict` would withhold the cookie on that navigation and the user would look logged out.
+**Why not `Strict`?** After payment the customer arrives from Stripe, another site. `Strict` would withhold the cookie on that navigation and the user would look logged out.
 
 ## Honest limitation
 

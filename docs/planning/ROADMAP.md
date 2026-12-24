@@ -25,7 +25,7 @@ Hours are targets, not measurements. Adjust them to your real pace.
 | Thu 24, 14:00-19:00 | 13 | Both videos recorded |
 | Thu 24, 19:00-22:00 | Submit | Links opened in an incognito window, form sent |
 
-Do tonight, because they can block you later: create the SSLCommerz sandbox store, the Google OAuth client ID, and the MongoDB Atlas cluster.
+Do tonight, because they can block you later: get the Stripe test-mode secret key, the Google OAuth client ID, and the MongoDB Atlas cluster.
 
 ## If you fall behind
 
@@ -53,8 +53,8 @@ search, filter, sort and pagination for vehicles
 create booking with day locks
 fix: return 409 when dates are already taken
 owner can approve or reject paid bookings
-start sslcommerz payment session
-verify payment with validation api before confirming
+start stripe checkout session
+confirm payment with stripe before marking it paid
 stats for each role
 admin can block users and change roles
 ```
